@@ -1,0 +1,31 @@
+<div class="product-card" [class.unavailable]="!product().isAvailable">
+  <img
+    [src]="product().imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23ff5722%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2220%22 fill=%22white%22>FoodApp</text></svg>'"
+    [alt]="product().name"
+    class="product-image"
+  />
+
+  <div class="product-info">
+    <div class="product-top">
+      <h4>{{ product().name }}</h4>
+      @if (!product().isAvailable) {
+        <span class="badge-unavailable">Niedostępny</span>
+      }
+    </div>
+
+    <p class="product-desc">{{ product().description }}</p>
+
+    <div class="product-bottom">
+      <span class="product-price">{{ product().price.toFixed(2) }} zł</span>
+
+      <button
+        type="button"
+        class="add-btn"
+        [disabled]="!product().isAvailable || restaurantClosed()"
+        (click)="onAdd()"
+      >
+        {{ !product().isAvailable ? 'Brak w magazynie' : (restaurantClosed() ? 'Restauracja zamknięta' : '+ Dodaj') }}
+      </button>
+    </div>
+  </div>
+</div>

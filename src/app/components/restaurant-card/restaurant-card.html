@@ -1,6 +1,6 @@
-<article class="card" [class.closed]="!restaurant().isActive">
+<article class="card" [class.closed]="!restaurant().isActive" (click)="onSelect()">
   <img
-    [src]="restaurant().imageUrl || 'https://placehold.co/600x300?text=' + restaurant().name"
+    [src]="restaurant().imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23ff5722%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2228%22 fill=%22white%22>FoodApp</text></svg>'"
     [alt]="restaurant().name"
     class="card-image"
   />

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Restaurant } from '../../models/restaurant.model';
 
 @Component({
@@ -10,4 +10,9 @@ import { Restaurant } from '../../models/restaurant.model';
 })
 export class RestaurantCard {
   restaurant = input.required<Restaurant>();
+  select = output<Restaurant>();
+
+  onSelect(): void {
+    this.select.emit(this.restaurant());
+  }
 }

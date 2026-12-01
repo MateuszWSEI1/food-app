@@ -1,0 +1,53 @@
+<div class="details-container">
+  <button type="button" class="back-btn" (click)="onBack()">
+    ← Powrót do listy restauracji
+  </button>
+
+  <header class="restaurant-banner">
+    <img
+      [src]="restaurant().imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23ff5722%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2232%22 fill=%22white%22>FoodApp</text></svg>'"
+      [alt]="restaurant().name"
+      class="banner-image"
+    />
+
+    <div class="banner-info">
+      <div class="title-row">
+        <h1>{{ restaurant().name }}</h1>
+        <span class="status" [class.open]="restaurant().isActive" [class.closed]="!restaurant().isActive">
+          {{ restaurant().isActive ? 'OPEN' : 'CLOSED' }}
+        </span>
+      </div>
+
+      <p class="desc">{{ restaurant().description }}</p>
+
+      <div class="meta-grid">
+        <span>⭐ Rating: <strong>{{ restaurant().rating }} / 5</strong></span>
+        <span>🕒 Dostawa: <strong>{{ restaurant().deliveryTimeMin }}-{{ restaurant().deliveryTimeMax }} min</strong></span>
+        <span>🚚 Koszt dostawy: <strong>{{ restaurant().deliveryFee }} zł</strong></span>
+        <span>📍 Adres: <strong>{{ restaurant().address }}</strong></span>
+        <span>🛒 Min. zamówienie: <strong>{{ restaurant().minimumOrderValue }} zł</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="menu-section">
+    <h2>Menu</h2>
+
+    @for (category of restaurant().menu; track category.id) {
+      <div class="menu-category">
+        <h3 class="category-title">{{ category.name }}</h3>
+        <div class="products-grid">
+          @for (prod of category.products; track prod.id) {
+            <app-product-card
+              [product]="prod"
+              [restaurantClosed]="!restaurant().isActive"
+              (addToCart)="onAddProduct($event)"
+            />
+          }
+        </div>
+      </div>
+    } @empty {
+      <p class="empty-menu">Ta restauracja nie dodała jeszcze swojego menu.</p>
+    }
+  </section>
+</div>
