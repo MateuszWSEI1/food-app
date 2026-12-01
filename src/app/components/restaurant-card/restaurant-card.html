@@ -1,6 +1,6 @@
 <article class="card" [class.closed]="!restaurant().isActive">
   <img
-    [src]="restaurant().imageUrl || 'https://placehold.co/400x200?text=Brak+zdjecia'"
+    [src]="restaurant().imageUrl || 'https://placehold.co/600x300?text=' + restaurant().name"
     [alt]="restaurant().name"
     class="card-image"
   />

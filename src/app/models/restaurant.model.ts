@@ -1,9 +1,11 @@
 export enum CuisineType {
-  Italian = 'Italian',
-  Polish = 'Polish',
-  Chinese = 'Chinese',
-  Thai = 'Thai',
-  American = 'American'
+  Burger = 'Burger',
+  Pizza = 'Pizza',
+  Sushi = 'Sushi',
+  Azja = 'Azja',
+  Wlochy = 'Włochy',
+  Polska = 'Polska debeściak',
+  Dietetyczna = 'Dietetyczna'
 }
 
 export interface Restaurant {
