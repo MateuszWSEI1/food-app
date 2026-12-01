@@ -1,0 +1,25 @@
+<article class="card" [class.closed]="!restaurant().isActive">
+  <img
+    [src]="restaurant().imageUrl || 'https://placehold.co/400x200?text=Brak+zdjecia'"
+    [alt]="restaurant().name"
+    class="card-image"
+  />
+
+  <div class="card-body">
+    <div class="card-header">
+      <h3>{{ restaurant().name }}</h3>
+      <span class="status" [class.open]="restaurant().isActive" [class.closed-badge]="!restaurant().isActive">
+        {{ restaurant().isActive ? 'OPEN' : 'CLOSED' }}
+      </span>
+    </div>
+
+    <p class="cuisine">Kuchnia: <strong>{{ restaurant().cuisine }}</strong></p>
+    <p class="description">{{ restaurant().description }}</p>
+
+    <div class="card-details">
+      <span>⭐ {{ restaurant().rating }} / 5</span>
+      <span>🕒 {{ restaurant().deliveryTimeMin }}-{{ restaurant().deliveryTimeMax }} min</span>
+      <span>🚚 Dostawa: {{ restaurant().deliveryFee }} zł</span>
+    </div>
+  </div>
+</article>
