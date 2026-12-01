@@ -4,17 +4,21 @@ import { Header } from './components/header/header';
 import { Footer } from './components/footer/footer';
 import { RestaurantCard } from './components/restaurant-card/restaurant-card';
 import { RestaurantDetails } from './components/restaurant-details/restaurant-details';
+import { AdminRestaurants } from './components/admin-restaurants/admin-restaurants';
 import { CuisineType, Product, Restaurant } from './models/restaurant.model';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [FormsModule, Header, Footer, RestaurantCard, RestaurantDetails],
+  imports: [FormsModule, Header, Footer, RestaurantCard, RestaurantDetails, AdminRestaurants],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
   cuisineOptions = Object.values(CuisineType);
+
+  // Przełącznik między częścią klienta a panelem administracyjnym
+  currentView = signal<'customer' | 'admin'>('customer');
 
   searchQuery = signal<string>('');
   selectedCuisine = signal<string>('ALL');
@@ -323,6 +327,13 @@ export class App {
     });
   });
 
+  switchView(view: 'customer' | 'admin'): void {
+    this.currentView.set(view);
+    if (view === 'admin') {
+      this.selectedRestaurant.set(null);
+    }
+  }
+
   resetFilters(): void {
     this.searchQuery.set('');
     this.selectedCuisine.set('ALL');
@@ -340,5 +351,23 @@ export class App {
 
   handleAddToCart(product: Product): void {
     alert(`Dodano do koszyka: ${product.name} (${product.price.toFixed(2)} zł)`);
+  }
+
+  // CRUD Admina: tworzenie lub aktualizacja restauracji
+  handleSaveRestaurant(saved: Restaurant): void {
+    this.restaurants.update((list) => {
+      const exists = list.some((r) => r.id === saved.id);
+      if (exists) {
+        return list.map((r) => (r.id === saved.id ? saved : r));
+      }
+      return [...list, saved];
+    });
+  }
+
+  // CRUD Admina: dezaktywacja / aktywacja bez usuwania danych
+  handleToggleRestaurantStatus(id: number): void {
+    this.restaurants.update((list) =>
+      list.map((r) => (r.id === id ? { ...r, isActive: !r.isActive } : r))
+    );
   }
 }

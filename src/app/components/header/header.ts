@@ -1,9 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 
 @Component({
-  imports: [],
   selector: 'app-header',
-  styleUrl: './header.css',
+  standalone: true,
+  imports: [],
   templateUrl: './header.html',
+  styleUrl: './header.css'
 })
-export class Header {}
+export class Header {
+  activeView = input<'customer' | 'admin'>('customer');
+  viewChange = output<'customer' | 'admin'>();
+
+  switchView(view: 'customer' | 'admin'): void {
+    this.viewChange.emit(view);
+  }
+}

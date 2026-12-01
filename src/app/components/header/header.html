@@ -1,6 +1,21 @@
 <header class="app-header">
-  <div class="logo">🍔 FoodApp</div>
-  <nav>
-    <span>Restauracje</span>
+  <div class="logo" (click)="switchView('customer')">🍔 FoodApp</div>
+  <nav class="nav-links">
+    <button
+      type="button"
+      class="nav-btn"
+      [class.active]="activeView() === 'customer'"
+      (click)="switchView('customer')"
+    >
+      Restauracje (Klient)
+    </button>
+    <button
+      type="button"
+      class="nav-btn"
+      [class.active]="activeView() === 'admin'"
+      (click)="switchView('admin')"
+    >
+      Panel Admina
+    </button>
   </nav>
 </header>
