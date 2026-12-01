@@ -1,0 +1,35 @@
+<div class="auth-card">
+  <h2>Nowe konto Administratora</h2>
+
+  @if (errorMessage()) {
+    <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="adminForm" (ngSubmit)="onSubmit()" class="auth-form">
+    <div class="field">
+      <label for="name">Imię i nazwisko *</label>
+      <input id="name" type="text" formControlName="name" />
+    </div>
+
+    <div class="field">
+      <label for="email">Adres e-mail *</label>
+      <input id="email" type="email" formControlName="email" />
+    </div>
+
+    <div class="field">
+      <label for="password">Hasło (min. 4 znaki) *</label>
+      <input id="password" type="password" formControlName="password" />
+    </div>
+
+    <div class="field">
+      <label for="phone">Telefon (opcjonalnie)</label>
+      <input id="phone" type="text" formControlName="phone" />
+    </div>
+
+    <button type="submit" class="btn-primary">Utwórz konto Admina</button>
+  </form>
+
+  <p class="switch-link">
+    <a routerLink="/admin/users">← Powrót do listy użytkowników</a>
+  </p>
+</div>

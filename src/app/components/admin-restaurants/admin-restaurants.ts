@@ -1,6 +1,7 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CuisineType, Restaurant } from '../../models/restaurant.model';
+import { RestaurantService } from '../../services/restaurant';
 
 @Component({
   selector: 'app-admin-restaurants',
@@ -11,14 +12,11 @@ import { CuisineType, Restaurant } from '../../models/restaurant.model';
 })
 export class AdminRestaurants {
   private fb = inject(FormBuilder);
+  private restaurantService = inject(RestaurantService);
 
-  restaurants = input.required<Restaurant[]>();
-  saveRestaurant = output<Restaurant>();
-  toggleStatus = output<number>();
-
+  restaurants = this.restaurantService.restaurants;
   cuisineOptions = Object.values(CuisineType);
 
-  // Stan widoczności formularza oraz ID edytowanej restauracji (null = tworzenie nowej)
   isFormOpen = signal<boolean>(false);
   editingRestaurant = signal<Restaurant | null>(null);
 
@@ -102,11 +100,11 @@ export class AdminRestaurants {
       menu: existing ? existing.menu : []
     };
 
-    this.saveRestaurant.emit(restaurantData);
+    this.restaurantService.saveRestaurant(restaurantData);
     this.cancelForm();
   }
 
   onToggleActive(id: number): void {
-    this.toggleStatus.emit(id);
+    this.restaurantService.toggleRestaurantStatus(id);
   }
 }

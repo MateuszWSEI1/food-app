@@ -1,0 +1,49 @@
+<div class="admin-users-wrap">
+  <div class="top-bar">
+    <h1>Zarządzanie użytkownikami</h1>
+    <a routerLink="/admin/users/new" class="btn-add">+ Utwórz konto Admina</a>
+  </div>
+
+  @if (feedback()) {
+    <div class="info-banner">{{ feedback() }}</div>
+  }
+
+  <table class="users-table">
+    <thead>
+      <tr>
+        <th>Imię</th>
+        <th>E-mail</th>
+        <th>Rola</th>
+        <th>Telefon</th>
+        <th>Akcje</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of auth.allUsers(); track u.id) {
+        <tr>
+          <td><strong>{{ u.name }}</strong></td>
+          <td>{{ u.email }}</td>
+          <td>
+            <span class="role-badge" [class.admin]="u.role === 'admin'">
+              {{ u.role }}
+            </span>
+          </td>
+          <td>{{ u.phone || '—' }}</td>
+          <td class="actions">
+            <button type="button" class="btn-reset" (click)="onResetPassword(u.id, u.name)">
+              Reset hasła
+            </button>
+            <button
+              type="button"
+              class="btn-delete"
+              [disabled]="u.id === auth.currentUser()?.id"
+              (click)="onDeleteUser(u.id, u.name)"
+            >
+              Usuń
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

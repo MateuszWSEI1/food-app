@@ -1,0 +1,59 @@
+@if (auth.currentUser(); as user) {
+  <div class="auth-card">
+    <h2>Mój profil (Rola: {{ user.role }})</h2>
+
+    @if (errorMessage()) {
+      <div class="alert-error">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert-success">{{ successMessage() }}</div>
+    }
+
+    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="field">
+        <label for="name">Imię i nazwisko *</label>
+        <input id="name" type="text" formControlName="name" />
+      </div>
+
+      <div class="field">
+        <label for="email">Adres e-mail *</label>
+        <input id="email" type="email" formControlName="email" />
+      </div>
+
+      <div class="field">
+        <label for="phone">Telefon</label>
+        <input id="phone" type="text" formControlName="phone" />
+      </div>
+
+      @if (user.role === 'customer') {
+        <h3>Adres dostawy</h3>
+        <div class="row-2">
+          <div class="field">
+            <label for="street">Ulica *</label>
+            <input id="street" type="text" formControlName="street" />
+          </div>
+          <div class="field">
+            <label for="buildingNumber">Nr budynku *</label>
+            <input id="buildingNumber" type="text" formControlName="buildingNumber" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="apartmentNumber">Nr lokalu</label>
+            <input id="apartmentNumber" type="text" formControlName="apartmentNumber" />
+          </div>
+          <div class="field">
+            <label for="postalCode">Kod pocztowy *</label>
+            <input id="postalCode" type="text" formControlName="postalCode" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="city">Miasto *</label>
+          <input id="city" type="text" formControlName="city" />
+        </div>
+      }
+
+      <button type="submit" class="btn-primary">Zapisz zmiany</button>
+    </form>
+  </div>
+}

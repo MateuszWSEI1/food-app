@@ -1,21 +1,34 @@
 <header class="app-header">
-  <div class="logo" (click)="switchView('customer')">🍔 FoodApp</div>
+  <a routerLink="/" class="logo">🍔 FoodApp</a>
+
   <nav class="nav-links">
-    <button
-      type="button"
-      class="nav-btn"
-      [class.active]="activeView() === 'customer'"
-      (click)="switchView('customer')"
-    >
-      Restauracje (Klient)
-    </button>
-    <button
-      type="button"
-      class="nav-btn"
-      [class.active]="activeView() === 'admin'"
-      (click)="switchView('admin')"
-    >
-      Panel Admina
-    </button>
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-btn">
+      Restauracje
+    </a>
+
+    @if (auth.isAdmin()) {
+      <a routerLink="/admin/restaurants" routerLinkActive="active" class="nav-btn">
+        Admin: Restauracje
+      </a>
+      <a routerLink="/admin/users" routerLinkActive="active" class="nav-btn">
+        Admin: Użytkownicy
+      </a>
+    }
+
+    @if (auth.currentUser(); as user) {
+      <a routerLink="/profile" routerLinkActive="active" class="nav-btn">
+        👤 {{ user.name }} ({{ user.role }})
+      </a>
+      <button type="button" class="nav-btn logout-btn" (click)="auth.logout()">
+        Wyloguj
+      </button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active" class="nav-btn">
+        Zaloguj się
+      </a>
+      <a routerLink="/register" routerLinkActive="active" class="nav-btn">
+        Rejestracja
+      </a>
+    }
   </nav>
 </header>

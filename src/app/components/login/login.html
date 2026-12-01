@@ -1,0 +1,31 @@
+<div class="auth-card">
+  <h2>Logowanie</h2>
+
+  <div class="demo-hint">
+    <strong>Konta testowe:</strong><br />
+    Klient: <code>jan&#64;kowalski.pl</code> / <code>jan123</code><br />
+    Admin: <code>admin&#64;foodapp.pl</code> / <code>admin123</code>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert-error">{{ errorMessage() }}</div>
+  }
+
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+    <div class="field">
+      <label for="email">Adres e-mail</label>
+      <input id="email" type="email" formControlName="email" />
+    </div>
+
+    <div class="field">
+      <label for="password">Hasło</label>
+      <input id="password" type="password" formControlName="password" />
+    </div>
+
+    <button type="submit" class="btn-primary">Zaloguj się</button>
+  </form>
+
+  <p class="switch-link">
+    Nie masz jeszcze konta? <a routerLink="/register">Zarejestruj się jako Klient</a>
+  </p>
+</div>
