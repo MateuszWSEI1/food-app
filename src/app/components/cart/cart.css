@@ -1,0 +1,148 @@
+.cart-container {
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.empty-cart {
+  background: #fff;
+  padding: 32px;
+  border-radius: 10px;
+  border: 1px solid #e0e0e0;
+  text-align: center;
+}
+
+.restaurant-badge {
+  background: #fff3e0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ffe0b2;
+  margin: 0;
+}
+
+.cart-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cart-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #fff;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid #e0e0e0;
+}
+
+.item-details {
+  flex: 1;
+  min-width: 180px;
+}
+
+.item-details h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.unit-price {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qty-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #ccc;
+  background: #f5f5f5;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.qty-input {
+  width: 54px;
+  text-align: center;
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.row-total {
+  min-width: 90px;
+  text-align: right;
+}
+
+.remove-btn {
+  padding: 6px 12px;
+  background: #ffebee;
+  color: #c62828;
+  border: 1px solid #ffcdd2;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.summary-card {
+  background: #fff;
+  padding: 20px 24px;
+  border-radius: 10px;
+  border: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+}
+
+.summary-line.total {
+  border-top: 2px solid #eee;
+  padding-top: 10px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #ff5722;
+}
+
+.summary-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  gap: 12px;
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 10px 18px;
+  background-color: #ff5722;
+  color: #fff;
+  text-decoration: none;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-secondary {
+  padding: 10px 16px;
+  background: #eee;
+  color: #333;
+  text-decoration: none;
+  border-radius: 6px;
+  font-weight: bold;
+}

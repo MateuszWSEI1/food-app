@@ -1,0 +1,59 @@
+<div class="orders-wrap">
+  <h1>Moje zamówienia</h1>
+
+  @if (myOrders().length === 0) {
+    <div class="empty-box">
+      <p>Nie złożyłeś jeszcze żadnego zamówienia.</p>
+      <a routerLink="/" class="btn-primary">Zamów coś pysznego</a>
+    </div>
+  } @else {
+    <div class="orders-list">
+      @for (order of myOrders(); track order.id) {
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <strong>{{ order.id }}</strong> — {{ order.restaurantName }}
+              <div class="date">{{ order.createdAt }}</div>
+            </div>
+
+            <div class="order-right">
+              <span class="status-pill" [attr.data-status]="order.status">
+                {{ order.status }}
+              </span>
+              <strong>{{ order.totalAmount.toFixed(2) }} zł</strong>
+              <button type="button" class="details-btn" (click)="toggleDetails(order)">
+                {{ selectedOrder()?.id === order.id ? 'Ukryj szczegóły' : 'Szczegóły' }}
+              </button>
+            </div>
+          </div>
+
+          @if (selectedOrder()?.id === order.id) {
+            <div class="order-details">
+              <h4>Zamówione produkty:</h4>
+              <ul>
+                @for (item of order.items; track item.product.id) {
+                  <li>
+                    {{ item.quantity }}x {{ item.product.name }} —
+                    {{ (item.product.price * item.quantity).toFixed(2) }} zł
+                  </li>
+                }
+              </ul>
+              <p>
+                <strong>Dostawa:</strong> {{ order.deliveryFee.toFixed(2) }} zł |
+                <strong>Płatność:</strong> {{ order.customerData.paymentMethod }}
+              </p>
+              <p>
+                <strong>Adres dostawy:</strong>
+                {{ order.customerData.street }} {{ order.customerData.buildingNumber }}
+                @if (order.customerData.apartmentNumber) {
+                  /{{ order.customerData.apartmentNumber }}
+                },
+                {{ order.customerData.postalCode }} {{ order.customerData.city }}
+              </p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

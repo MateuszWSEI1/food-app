@@ -6,12 +6,25 @@
       Restauracje
     </a>
 
+    <a routerLink="/cart" routerLinkActive="active" class="nav-btn">
+      🛒 Koszyk ({{ cart.totalItemsCount() }})
+    </a>
+
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/orders" routerLinkActive="active" class="nav-btn">
+        Moje zamówienia
+      </a>
+    }
+
     @if (auth.isAdmin()) {
       <a routerLink="/admin/restaurants" routerLinkActive="active" class="nav-btn">
         Admin: Restauracje
       </a>
       <a routerLink="/admin/users" routerLinkActive="active" class="nav-btn">
         Admin: Użytkownicy
+      </a>
+      <a routerLink="/admin/orders" routerLinkActive="active" class="nav-btn">
+        Admin: Zamówienia
       </a>
     }
 

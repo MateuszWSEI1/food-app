@@ -1,0 +1,124 @@
+<div class="checkout-wrap">
+  <h1>Finalizacja zamówienia (Checkout)</h1>
+
+  <div class="checkout-grid">
+    <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" class="checkout-form">
+      <h3>Dane kontaktowe</h3>
+      <div class="row-2">
+        <div class="field">
+          <label for="firstName">Imię *</label>
+          <input id="firstName" type="text" formControlName="firstName" />
+          @if (checkoutForm.controls.firstName.invalid && checkoutForm.controls.firstName.touched) {
+            <span class="err">Imię jest wymagane.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="lastName">Nazwisko *</label>
+          <input id="lastName" type="text" formControlName="lastName" />
+          @if (checkoutForm.controls.lastName.invalid && checkoutForm.controls.lastName.touched) {
+            <span class="err">Nazwisko jest wymagane.</span>
+          }
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="email">E-mail *</label>
+          <input id="email" type="email" formControlName="email" />
+          @if (checkoutForm.controls.email.invalid && checkoutForm.controls.email.touched) {
+            <span class="err">Podaj poprawny adres e-mail.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="phone">Telefon *</label>
+          <input id="phone" type="text" formControlName="phone" />
+          @if (checkoutForm.controls.phone.invalid && checkoutForm.controls.phone.touched) {
+            <span class="err">Numer telefonu jest wymagany.</span>
+          }
+        </div>
+      </div>
+
+      <h3>Adres dostawy</h3>
+      <div class="row-2">
+        <div class="field">
+          <label for="street">Ulica *</label>
+          <input id="street" type="text" formControlName="street" />
+          @if (checkoutForm.controls.street.invalid && checkoutForm.controls.street.touched) {
+            <span class="err">Ulica jest wymagana.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="buildingNumber">Numer budynku *</label>
+          <input id="buildingNumber" type="text" formControlName="buildingNumber" />
+          @if (checkoutForm.controls.buildingNumber.invalid && checkoutForm.controls.buildingNumber.touched) {
+            <span class="err">Nr budynku jest wymagany.</span>
+          }
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="field">
+          <label for="apartmentNumber">Numer mieszkania</label>
+          <input id="apartmentNumber" type="text" formControlName="apartmentNumber" />
+        </div>
+
+        <div class="field">
+          <label for="postalCode">Kod pocztowy *</label>
+          <input id="postalCode" type="text" formControlName="postalCode" />
+          @if (checkoutForm.controls.postalCode.invalid && checkoutForm.controls.postalCode.touched) {
+            <span class="err">Kod pocztowy jest wymagany.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="city">Miasto *</label>
+          <input id="city" type="text" formControlName="city" />
+          @if (checkoutForm.controls.city.invalid && checkoutForm.controls.city.touched) {
+            <span class="err">Miasto jest wymagane.</span>
+          }
+        </div>
+      </div>
+
+      <h3>Metoda płatności</h3>
+      <div class="field">
+        <label for="paymentMethod">Wybierz metodę płatności *</label>
+        <select id="paymentMethod" formControlName="paymentMethod">
+          @for (method of paymentMethods; track method) {
+            <option [value]="method">{{ method }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-buttons">
+        <a routerLink="/cart" class="btn-secondary">← Wróć do koszyka</a>
+        <button type="submit" class="btn-primary">Zamawiam i płacę ({{ cart.totalToPay().toFixed(2) }} zł)</button>
+      </div>
+    </form>
+
+    <aside class="order-box">
+      <h3>Podsumowanie ({{ cart.restaurant()?.name }})</h3>
+      @for (item of cart.items(); track item.product.id) {
+        <div class="mini-row">
+          <span>{{ item.quantity }}x {{ item.product.name }}</span>
+          <span>{{ (item.product.price * item.quantity).toFixed(2) }} zł</span>
+        </div>
+      }
+      <hr />
+      <div class="mini-row">
+        <span>Produkty:</span>
+        <span>{{ cart.itemsTotal().toFixed(2) }} zł</span>
+      </div>
+      <div class="mini-row">
+        <span>Dostawa:</span>
+        <span>{{ cart.deliveryFee().toFixed(2) }} zł</span>
+      </div>
+      <div class="mini-row total-row">
+        <span>Do zapłaty:</span>
+        <span>{{ cart.totalToPay().toFixed(2) }} zł</span>
+      </div>
+    </aside>
+  </div>
+</div>

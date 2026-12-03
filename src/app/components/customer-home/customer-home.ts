@@ -1,19 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { RestaurantCard } from '../restaurant-card/restaurant-card';
 import { RestaurantDetails } from '../restaurant-details/restaurant-details';
 import { CuisineType, Product, Restaurant } from '../../models/restaurant.model';
 import { RestaurantService } from '../../services/restaurant';
+import { CartService } from '../../services/cart';
 
 @Component({
   selector: 'app-customer-home',
   standalone: true,
-  imports: [FormsModule, RestaurantCard, RestaurantDetails],
+  imports: [FormsModule, RouterLink, RestaurantCard, RestaurantDetails],
   templateUrl: './customer-home.html',
   styleUrl: './customer-home.css'
 })
 export class CustomerHome {
   private restaurantService = inject(RestaurantService);
+  cart = inject(CartService);
 
   cuisineOptions = Object.values(CuisineType);
   searchQuery = signal<string>('');
@@ -21,6 +24,7 @@ export class CustomerHome {
   onlyOpen = signal<boolean>(false);
   sortBy = signal<'default' | 'rating' | 'deliveryTime' | 'deliveryFee'>('default');
   selectedRestaurant = signal<Restaurant | null>(null);
+  addedToast = signal<string | null>(null);
 
   filteredRestaurants = computed(() => {
     const query = this.searchQuery().trim().toLowerCase();
@@ -65,6 +69,13 @@ export class CustomerHome {
   }
 
   handleAddToCart(product: Product): void {
-    alert(`Dodano do koszyka: ${product.name} (${product.price.toFixed(2)} zł)`);
+    const rest = this.selectedRestaurant();
+    if (!rest) return;
+
+    const status = this.cart.addProduct(rest, product);
+    if (status === 'added') {
+      this.addedToast.set(`Dodano do koszyka: ${product.name}`);
+      setTimeout(() => this.addedToast.set(null), 2500);
+    }
   }
 }

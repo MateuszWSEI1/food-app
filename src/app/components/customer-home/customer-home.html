@@ -1,3 +1,35 @@
+@if (addedToast(); as msg) {
+  <div class="toast-banner">
+    <span>✅ {{ msg }}</span>
+    <a routerLink="/cart" class="toast-link">Przejdź do koszyka →</a>
+  </div>
+}
+
+<!-- Modal konfliktu restauracji (FR-05) -->
+@if (cart.pendingConflict(); as conflict) {
+  <div class="modal-backdrop">
+    <div class="modal-box">
+      <h3>Koszyk zawiera produkty z innej restauracji</h3>
+      <p>
+        Masz już w koszyku produkty z restauracji <strong>{{ cart.restaurant()?.name }}</strong>.
+        Nie możesz łączyć produktów z różnych restauracji w jednym zamówieniu.
+      </p>
+      <p>
+        Czy chcesz dodać produkt <strong>{{ conflict.product.name }}</strong> z restauracji
+        <strong>{{ conflict.restaurant.name }}</strong>?
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="cart.cancelConflict()">
+          Anuluj dodawanie nowego produktu
+        </button>
+        <button type="button" class="btn-danger" (click)="cart.replaceCartWithConflict()">
+          Anuluj bieżące zamówienie i dodaj nowe zamówienie
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
 @if (selectedRestaurant(); as currentRestaurant) {
   <app-restaurant-details
     [restaurant]="currentRestaurant"
