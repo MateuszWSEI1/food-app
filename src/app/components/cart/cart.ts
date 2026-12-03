@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart';
+import { PlnCurrencyPipe } from '../../pipes/pln-currency-pipe';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, PlnCurrencyPipe],
   templateUrl: './cart.html',
   styleUrl: './cart.css'
 })
@@ -19,7 +20,7 @@ export class Cart {
   }
 
   proceedToCheckout(): void {
-    if (this.cart.isEmpty()) return;
+    if (this.cart.isEmpty() || this.cart.isBelowMinimum()) return;
     this.router.navigate(['/checkout']);
   }
 }

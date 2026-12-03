@@ -38,7 +38,7 @@ export class Checkout implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.cart.isEmpty()) {
+    if (this.cart.isEmpty() || this.cart.isBelowMinimum()) {
       this.router.navigate(['/cart']);
       return;
     }

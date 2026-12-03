@@ -30,7 +30,7 @@
 
     @if (auth.currentUser(); as user) {
       <a routerLink="/profile" routerLinkActive="active" class="nav-btn">
-        👤 {{ user.name }} ({{ user.role }})
+        👤 {{ user.name }} ({{ user.role | uppercase }})
       </a>
       <button type="button" class="nav-btn logout-btn" (click)="auth.logout()">
         Wyloguj

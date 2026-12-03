@@ -1,6 +1,11 @@
-<article class="card" [class.closed]="!restaurant().isActive" (click)="onSelect()">
+<div
+  class="card"
+  [class.closed]="!restaurant().isActive"
+  [appUnavailable]="!restaurant().isActive"
+  (click)="onCardClick()"
+>
   <img
-    [src]="restaurant().imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23ff5722%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Arial%22 font-size=%2228%22 fill=%22white%22>FoodApp</text></svg>'"
+    [src]="restaurant().imageUrl || 'data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22180%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23ffe0b2%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-size=%2220%22 fill=%22%23e65100%22>🍔 FoodApp</text></svg>'"
     [alt]="restaurant().name"
     class="card-image"
   />
@@ -9,17 +14,18 @@
     <div class="card-header">
       <h3>{{ restaurant().name }}</h3>
       <span class="status" [class.open]="restaurant().isActive" [class.closed-badge]="!restaurant().isActive">
-        {{ restaurant().isActive ? 'OPEN' : 'CLOSED' }}
+        {{ restaurant().isActive ? 'Otwarte' : 'Zamknięte' }}
       </span>
     </div>
 
-    <p class="cuisine">Kuchnia: <strong>{{ restaurant().cuisine }}</strong></p>
+    <p class="cuisine">{{ restaurant().cuisine }}</p>
     <p class="description">{{ restaurant().description }}</p>
 
     <div class="card-details">
-      <span>⭐ {{ restaurant().rating }} / 5</span>
+      <span>⭐ {{ restaurant().rating }}</span>
       <span>🕒 {{ restaurant().deliveryTimeMin }}-{{ restaurant().deliveryTimeMax }} min</span>
-      <span>🚚 Dostawa: {{ restaurant().deliveryFee }} zł</span>
+      <span>🚚 {{ restaurant().deliveryFee | pln }}</span>
+      <span>Min: {{ restaurant().minimumOrderValue | pln }}</span>
     </div>
   </div>
-</article>
+</div>

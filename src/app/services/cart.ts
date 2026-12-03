@@ -29,7 +29,16 @@ export class CartService {
 
   isEmpty = computed(() => this.items().length === 0);
 
-  // FR-01 & FR-05: Dodawanie produktu z kontrolą jednej restauracji
+  // Ile brakuje do minimalnej wartości zamówienia danej restauracji
+  missingToMinimum = computed(() => {
+    const rest = this.restaurant();
+    if (!rest) return 0;
+    const diff = rest.minimumOrderValue - this.itemsTotal();
+    return diff > 0 ? diff : 0;
+  });
+
+  isBelowMinimum = computed(() => this.missingToMinimum() > 0);
+
   addProduct(restaurant: Restaurant, product: Product): 'added' | 'conflict' {
     if (!product.isAvailable || !restaurant.isActive) {
       return 'added';
@@ -55,12 +64,10 @@ export class CartService {
     return 'added';
   }
 
-  // Opcja 1 konfliktu: Anuluj dodawanie nowego produktu
   cancelConflict(): void {
     this.pendingConflict.set(null);
   }
 
-  // Opcja 2 konfliktu: Anuluj bieżące zamówienie i dodaj nowe zamówienie
   replaceCartWithConflict(): void {
     const conflict = this.pendingConflict();
     if (!conflict) return;
@@ -70,7 +77,6 @@ export class CartService {
     this.pendingConflict.set(null);
   }
 
-  // FR-02: Zmiana ilości (+, -, lub konkretna wartość z pola tekstowego)
   updateQuantity(productId: number, quantity: number): void {
     const parsed = Math.floor(Number(quantity));
     if (isNaN(parsed) || parsed <= 0) {
@@ -83,7 +89,6 @@ export class CartService {
     );
   }
 
-  // FR-03: Usunięcie produktu
   removeProduct(productId: number): void {
     this.items.update((list) => list.filter((i) => i.product.id !== productId));
     if (this.items().length === 0) {
