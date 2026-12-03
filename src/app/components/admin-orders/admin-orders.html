@@ -17,79 +17,88 @@
     </div>
   </div>
 
-  <table class="orders-table">
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Restauracja</th>
-        <th>Klient</th>
-        <th>Kwota</th>
-        <th>Status</th>
-        <th>Akcje</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (order of filteredOrders(); track order.id) {
+  @if (orderService.ordersStatus() !== 'success') {
+    <app-async-state-box
+      [status]="orderService.ordersStatus()"
+      loadingText="Pobieranie wszystkich zamówień z API..."
+      emptyText="Brak zamówień w bazie danych."
+      (retry)="orderService.loadOrders()"
+    />
+  } @else {
+    <table class="orders-table">
+      <thead>
         <tr>
-          <td>
-            <strong>{{ order.id }}</strong>
-            <div class="sub">{{ order.createdAt }}</div>
-          </td>
-          <td>{{ order.restaurantName }}</td>
-          <td>
-            {{ order.customerData.firstName }} {{ order.customerData.lastName }}
-            <div class="sub">{{ order.customerData.phone }}</div>
-          </td>
-          <td><strong>{{ order.totalAmount.toFixed(2) }} zł</strong></td>
-          <td>
-            <select
-              class="status-select"
-              [ngModel]="order.status"
-              (ngModelChange)="onStatusChange(order.id, $event)"
-            >
-              @for (st of orderService.allStatuses; track st) {
-                <option [value]="st">{{ st }}</option>
-              }
-            </select>
-          </td>
-          <td>
-            <button type="button" class="btn-details" (click)="toggleDetails(order)">
-              {{ selectedOrder()?.id === order.id ? 'Zamknij' : 'Szczegóły' }}
-            </button>
-          </td>
+          <th>ID</th>
+          <th>Restauracja</th>
+          <th>Klient</th>
+          <th>Kwota</th>
+          <th>Status</th>
+          <th>Akcje</th>
         </tr>
-
-        @if (selectedOrder()?.id === order.id) {
-          <tr class="details-row">
-            <td colspan="6">
-              <div class="details-panel">
-                <strong>Produkty:</strong>
-                <ul>
-                  @for (item of order.items; track item.product.id) {
-                    <li>
-                      {{ item.quantity }}x {{ item.product.name }}
-                      ({{ (item.product.price * item.quantity).toFixed(2) }} zł)
-                    </li>
-                  }
-                </ul>
-                <p>
-                  <strong>Adres dostawy:</strong>
-                  {{ order.customerData.street }} {{ order.customerData.buildingNumber }}
-                  @if (order.customerData.apartmentNumber) {
-                    /{{ order.customerData.apartmentNumber }}
-                  },
-                  {{ order.customerData.postalCode }} {{ order.customerData.city }} |
-                  <strong>Płatność:</strong> {{ order.customerData.paymentMethod }}
-                </p>
-              </div>
+      </thead>
+      <tbody>
+        @for (order of filteredOrders(); track order.id) {
+          <tr>
+            <td>
+              <strong>{{ order.id }}</strong>
+              <div class="sub">{{ order.createdAt }}</div>
+            </td>
+            <td>{{ order.restaurantName }}</td>
+            <td>
+              {{ order.customerData.firstName }} {{ order.customerData.lastName }}
+              <div class="sub">{{ order.customerData.phone }}</div>
+            </td>
+            <td><strong>{{ order.totalAmount.toFixed(2) }} zł</strong></td>
+            <td>
+              <select
+                class="status-select"
+                [ngModel]="order.status"
+                (ngModelChange)="onStatusChange(order.id, $event)"
+              >
+                @for (st of orderService.allStatuses; track st) {
+                  <option [value]="st">{{ st }}</option>
+                }
+              </select>
+            </td>
+            <td>
+              <button type="button" class="btn-details" (click)="toggleDetails(order)">
+                {{ selectedOrder()?.id === order.id ? 'Zamknij' : 'Szczegóły' }}
+              </button>
             </td>
           </tr>
+
+          @if (selectedOrder()?.id === order.id) {
+            <tr class="details-row">
+              <td colspan="6">
+                <div class="details-panel">
+                  <strong>Produkty:</strong>
+                  <ul>
+                    @for (item of order.items; track item.product.id) {
+                      <li>
+                        {{ item.quantity }}x {{ item.product.name }}
+                        ({{ (item.product.price * item.quantity).toFixed(2) }} zł)
+                      </li>
+                    }
+                  </ul>
+                  <p>
+                    <strong>Adres dostawy:</strong>
+                    {{ order.customerData.street }} {{ order.customerData.buildingNumber }}
+                    @if (order.customerData.apartmentNumber) {
+                      /{{ order.customerData.apartmentNumber }}
+                    },
+                    {{ order.customerData.postalCode }} {{ order.customerData.city }} |
+                    <strong>Płatność:</strong> {{ order.customerData.paymentMethod }}
+                  </p>
+                </div>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty-cell">Brak zamówień dla wybranego filtra.</td>
+          </tr>
         }
-      } @empty {
-        <tr>
-          <td colspan="6" class="empty-cell">Brak zamówień dla wybranego filtra.</td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  }
 </div>

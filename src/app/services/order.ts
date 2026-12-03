@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import {
   CartItem,
   CheckoutCustomerData,
@@ -6,11 +8,14 @@ import {
   OrderStatus
 } from '../models/order.model';
 import { Restaurant } from '../models/restaurant.model';
+import { AsyncStatus } from '../components/async-state-box/async-state-box';
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
+  private http = inject(HttpClient);
+
   readonly allStatuses: OrderStatus[] = [
     'Nowe',
     'Przyjęte',
@@ -21,45 +26,22 @@ export class OrderService {
     'Anulowane'
   ];
 
-  orders = signal<Order[]>([
-    {
-      id: 'ORD-1001',
-      userId: 'u-cust-1',
-      restaurantId: 1,
-      restaurantName: 'Burger House',
-      items: [
-        {
-          product: {
-            id: 1001,
-            name: 'Classic Burger',
-            description: 'Wołowina 200g, sałata, pomidor, pikle, autorski sos.',
-            price: 32.0,
-            isAvailable: true
-          },
-          quantity: 2
-        }
-      ],
-      itemsTotal: 64.0,
-      deliveryFee: 8.0,
-      totalAmount: 72.0,
-      status: 'W przygotowaniu',
-      createdAt: '2026-04-10 18:30',
-      customerData: {
-        firstName: 'Jan',
-        lastName: 'Kowalski',
-        email: 'jan@kowalski.pl',
-        phone: '600 700 800',
-        street: 'ul. Kwiatowa',
-        buildingNumber: '10',
-        apartmentNumber: '4',
-        postalCode: '30-001',
-        city: 'Kraków',
-        paymentMethod: 'BLIK'
-      }
-    }
-  ]);
+  orders = signal<Order[]>([]);
+  ordersStatus = signal<AsyncStatus>('loading');
 
-  createOrder(params: {
+  async loadOrders(): Promise<void> {
+    this.ordersStatus.set('loading');
+    try {
+      const data = await firstValueFrom(this.http.get<Order[]>('/api/orders'));
+      this.orders.set(data);
+      this.ordersStatus.set(data.length === 0 ? 'empty' : 'success');
+    } catch {
+      this.ordersStatus.set('error');
+    }
+  }
+
+  // POST /api/orders
+  async createOrder(params: {
     userId: string;
     restaurant: Restaurant;
     items: CartItem[];
@@ -67,11 +49,11 @@ export class OrderService {
     deliveryFee: number;
     totalAmount: number;
     customerData: CheckoutCustomerData;
-  }): Order {
+  }): Promise<Order> {
     const now = new Date();
     const formattedDate = `${now.toISOString().slice(0, 10)} ${now.toTimeString().slice(0, 5)}`;
 
-    const newOrder: Order = {
+    const payload: Order = {
       id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
       userId: params.userId,
       restaurantId: params.restaurant.id,
@@ -85,13 +67,18 @@ export class OrderService {
       customerData: { ...params.customerData }
     };
 
-    this.orders.update((list) => [newOrder, ...list]);
-    return newOrder;
+    const created = await firstValueFrom(this.http.post<Order>('/api/orders', payload));
+    this.orders.update((list) => [created, ...list]);
+    this.ordersStatus.set('success');
+    return created;
   }
 
-  updateOrderStatus(orderId: string, status: OrderStatus): void {
+  async updateOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+    const updated = await firstValueFrom(
+      this.http.patch<Order>(`/api/orders/${orderId}`, { status })
+    );
     this.orders.update((list) =>
-      list.map((o) => (o.id === orderId ? { ...o, status } : o))
+      list.map((o) => (o.id === orderId ? updated : o))
     );
   }
 }

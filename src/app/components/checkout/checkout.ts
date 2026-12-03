@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart';
@@ -21,6 +21,8 @@ export class Checkout implements OnInit {
   private auth = inject(AuthService);
 
   paymentMethods: PaymentMethod[] = ['BLIK', 'Karta płatnicza', 'Gotówka przy odbiorze'];
+  isSubmitting = signal<boolean>(false);
+  submitError = signal<string | null>(null);
 
   checkoutForm = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.minLength(2)]],
@@ -36,7 +38,6 @@ export class Checkout implements OnInit {
   });
 
   ngOnInit(): void {
-    // Kryterium akceptacji: pusty koszyk nie może rozpocząć checkoutu
     if (this.cart.isEmpty()) {
       this.router.navigate(['/cart']);
       return;
@@ -59,8 +60,8 @@ export class Checkout implements OnInit {
     }
   }
 
-  onSubmit(): void {
-    if (this.cart.isEmpty() || this.checkoutForm.invalid) {
+  async onSubmit(): Promise<void> {
+    if (this.cart.isEmpty() || this.checkoutForm.invalid || this.isSubmitting()) {
       this.checkoutForm.markAllAsTouched();
       return;
     }
@@ -69,17 +70,26 @@ export class Checkout implements OnInit {
     const user = this.auth.currentUser();
     if (!restaurant) return;
 
-    this.orderService.createOrder({
-      userId: user ? user.id : 'guest',
-      restaurant,
-      items: this.cart.items(),
-      itemsTotal: this.cart.itemsTotal(),
-      deliveryFee: this.cart.deliveryFee(),
-      totalAmount: this.cart.totalToPay(),
-      customerData: this.checkoutForm.getRawValue()
-    });
+    this.isSubmitting.set(true);
+    this.submitError.set(null);
 
-    this.cart.clearCart();
-    this.router.navigate(['/orders']);
+    try {
+      await this.orderService.createOrder({
+        userId: user ? user.id : 'guest',
+        restaurant,
+        items: this.cart.items(),
+        itemsTotal: this.cart.itemsTotal(),
+        deliveryFee: this.cart.deliveryFee(),
+        totalAmount: this.cart.totalToPay(),
+        customerData: this.checkoutForm.getRawValue()
+      });
+
+      this.cart.clearCart();
+      this.router.navigate(['/orders']);
+    } catch {
+      this.submitError.set('Unable to load data. Nie udało się wysłać zamówienia.');
+    } finally {
+      this.isSubmitting.set(false);
+    }
   }
 }

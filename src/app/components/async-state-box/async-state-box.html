@@ -1,0 +1,23 @@
+@switch (status()) {
+  @case ('loading') {
+    <div class="state-card loading">
+      <div class="spinner"></div>
+      <p>{{ loadingText() }}</p>
+    </div>
+  }
+
+  @case ('error') {
+    <div class="state-card error">
+      <p class="error-title">Unable to load data.</p>
+      <button type="button" class="retry-btn" (click)="retry.emit()">
+        Retry
+      </button>
+    </div>
+  }
+
+  @case ('empty') {
+    <div class="state-card empty">
+      <p>{{ emptyText() }}</p>
+    </div>
+  }
+}

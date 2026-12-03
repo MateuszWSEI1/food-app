@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CuisineType, Restaurant } from '../../models/restaurant.model';
 import { RestaurantService } from '../../services/restaurant';
@@ -10,7 +10,7 @@ import { RestaurantService } from '../../services/restaurant';
   templateUrl: './admin-restaurants.html',
   styleUrl: './admin-restaurants.css'
 })
-export class AdminRestaurants {
+export class AdminRestaurants implements OnInit {
   private fb = inject(FormBuilder);
   private restaurantService = inject(RestaurantService);
 
@@ -19,6 +19,10 @@ export class AdminRestaurants {
 
   isFormOpen = signal<boolean>(false);
   editingRestaurant = signal<Restaurant | null>(null);
+
+  ngOnInit(): void {
+    this.restaurantService.loadRestaurants();
+  }
 
   restaurantForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -75,7 +79,7 @@ export class AdminRestaurants {
     this.editingRestaurant.set(null);
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     if (this.restaurantForm.invalid) {
       this.restaurantForm.markAllAsTouched();
       return;
@@ -100,11 +104,11 @@ export class AdminRestaurants {
       menu: existing ? existing.menu : []
     };
 
-    this.restaurantService.saveRestaurant(restaurantData);
+    await this.restaurantService.saveRestaurant(restaurantData);
     this.cancelForm();
   }
 
-  onToggleActive(id: number): void {
-    this.restaurantService.toggleRestaurantStatus(id);
+  async onToggleActive(id: number): Promise<void> {
+    await this.restaurantService.toggleRestaurantStatus(id);
   }
 }

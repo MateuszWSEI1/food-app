@@ -1,6 +1,10 @@
 <div class="checkout-wrap">
   <h1>Finalizacja zamówienia (Checkout)</h1>
 
+  @if (submitError()) {
+    <div class="alert-error">{{ submitError() }}</div>
+  }
+
   <div class="checkout-grid">
     <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()" class="checkout-form">
       <h3>Dane kontaktowe</h3>
@@ -94,7 +98,9 @@
 
       <div class="form-buttons">
         <a routerLink="/cart" class="btn-secondary">← Wróć do koszyka</a>
-        <button type="submit" class="btn-primary">Zamawiam i płacę ({{ cart.totalToPay().toFixed(2) }} zł)</button>
+        <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Wysyłanie zamówienia...' : 'Zamawiam i płacę (' + cart.totalToPay().toFixed(2) + ' zł)' }}
+        </button>
       </div>
     </form>
 

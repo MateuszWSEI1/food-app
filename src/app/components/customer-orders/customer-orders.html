@@ -1,7 +1,14 @@
 <div class="orders-wrap">
   <h1>Moje zamówienia</h1>
 
-  @if (myOrders().length === 0) {
+  @if (orderService.ordersStatus() !== 'success') {
+    <app-async-state-box
+      [status]="orderService.ordersStatus()"
+      loadingText="Pobieranie Twoich zamówień z API..."
+      emptyText="Brak zamówień w systemie."
+      (retry)="orderService.loadOrders()"
+    />
+  } @else if (myOrders().length === 0) {
     <div class="empty-box">
       <p>Nie złożyłeś jeszcze żadnego zamówienia.</p>
       <a routerLink="/" class="btn-primary">Zamów coś pysznego</a>

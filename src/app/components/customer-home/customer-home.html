@@ -5,7 +5,7 @@
   </div>
 }
 
-<!-- Modal konfliktu restauracji (FR-05) -->
+<!-- Modal konfliktu restauracji -->
 @if (cart.pendingConflict(); as conflict) {
   <div class="modal-backdrop">
     <div class="modal-box">
@@ -30,14 +30,35 @@
   </div>
 }
 
-@if (selectedRestaurant(); as currentRestaurant) {
-  <app-restaurant-details
-    [restaurant]="currentRestaurant"
-    (back)="closeRestaurant()"
-    (productAdded)="handleAddToCart($event)"
-  />
+<!-- Widok szczegółów restauracji (FR-02 i FR-03) -->
+@if (lastRequestedRestaurantId() !== null) {
+  @if (detailsStatus() === 'loading') {
+    <app-async-state-box
+      status="loading"
+      loadingText="Pobieranie szczegółów restauracji i menu z API..."
+    />
+  } @else if (detailsStatus() === 'error') {
+    <button type="button" class="reset-btn" (click)="closeRestaurant()">
+      ← Powrót do listy
+    </button>
+    <app-async-state-box
+      status="error"
+      (retry)="retryOpenRestaurant()"
+    />
+  } @else if (selectedRestaurant(); as currentRestaurant) {
+    <app-restaurant-details
+      [restaurant]="currentRestaurant"
+      (back)="closeRestaurant()"
+      (productAdded)="handleAddToCart($event)"
+    />
+  }
 } @else {
-  <h1>Dostępne restauracje</h1>
+  <div class="header-row">
+    <h1>Dostępne restauracje</h1>
+    <button type="button" class="reset-btn" (click)="toggleSimulateError()">
+      {{ restaurantService.simulateError() ? '🔴 Tryb błędu API: WŁĄCZONY' : '🟢 Symuluj błąd API' }}
+    </button>
+  </div>
 
   <section class="filters-bar">
     <div class="filter-group">
@@ -96,14 +117,24 @@
     </button>
   </section>
 
-  <section class="restaurants-grid">
-    @for (item of filteredRestaurants(); track item.id) {
-      <app-restaurant-card
-        [restaurant]="item"
-        (select)="openRestaurant($event)"
-      />
-    } @empty {
-      <p class="no-results">Nie znaleziono restauracji.</p>
-    }
-  </section>
+  <!-- Stany operacji pobierania restauracji (FR-01) -->
+  @if (restaurantService.listStatus() !== 'success') {
+    <app-async-state-box
+      [status]="restaurantService.listStatus()"
+      loadingText="Pobieranie listy restauracji z serwera..."
+      emptyText="Brak restauracji w bazie danych."
+      (retry)="restaurantService.loadRestaurants()"
+    />
+  } @else {
+    <section class="restaurants-grid">
+      @for (item of filteredRestaurants(); track item.id) {
+        <app-restaurant-card
+          [restaurant]="item"
+          (select)="openRestaurant($event)"
+        />
+      } @empty {
+        <p class="no-results">Nie znaleziono restauracji spełniających kryteria.</p>
+      }
+    </section>
+  }
 }
